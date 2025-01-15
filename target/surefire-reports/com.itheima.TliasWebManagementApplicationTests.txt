@@ -1,0 +1,8 @@
+-------------------------------------------------------------------------------
+Test set: com.itheima.TliasWebManagementApplicationTests
+-------------------------------------------------------------------------------
+Tests run: 3, Failures: 0, Errors: 1, Skipped: 0, Time elapsed: 0.27 s <<< FAILURE! - in com.itheima.TliasWebManagementApplicationTests
+testParseJwt  Time elapsed: 0.025 s  <<< ERROR!
+io.jsonwebtoken.ExpiredJwtException: JWT expired at 2022-12-08T09:55:47Z. Current time: 2024-12-28T01:38:05Z, a difference of 64856538040 milliseconds.  Allowed clock skew: 0 milliseconds.
+	at com.itheima.TliasWebManagementApplicationTests.testParseJwt(TliasWebManagementApplicationTests.java:51)
+
