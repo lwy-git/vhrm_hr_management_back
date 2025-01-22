@@ -7,4 +7,5 @@ import com.itheima.pojo.Role;
 
 public interface RoleService extends IService<Role> {
     Result<Page> selectPage(Page page);
+    Result<Page> selectPage1(Page page,Integer state);
 }

@@ -1,13 +1,13 @@
 package com.itheima.controller;
 
+import com.alibaba.fastjson.JSONObject;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.itheima.anno.Log;
-import com.itheima.pojo.Dept;
-import com.itheima.pojo.Emp;
-import com.itheima.pojo.PageBean;
-import com.itheima.pojo.Result;
+import com.itheima.pojo.*;
 import com.itheima.service.EmpService;
+import com.itheima.service.EmproleService;
+import com.itheima.service.RoleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,17 +28,21 @@ public class EmpController {
 
     @Autowired
     private EmpService empService;
+    @Autowired
+    private EmproleService emproleService;
 
     @PostMapping("/user")
     public Result add(@RequestBody Emp emp) {
         empService.save(emp);
         return Result.success("成功");
     }
+
     @DeleteMapping("/user/{id}")
     public Result delete(@PathVariable Long id) {
         empService.removeById(id);
         return Result.success("成功");
     }
+
     @PutMapping("/user/{id}")
     public Result update(@PathVariable Long id, @RequestBody Emp emp) {
         // 校验 ID 是否匹配
@@ -55,20 +59,52 @@ public class EmpController {
             return Result.error("更新失败");
         }
     }
+
     //获取员工基本信息
     @GetMapping("/user/{id}")
     public Result getEmployeeById(@PathVariable Long id) {
         // 根据 ID 查询员工信息
         Emp emp = empService.getById(id);
+        JSONObject object = JSONObject.parseObject(JSONObject.toJSONString(emp));
+        // 创建 LambdaQueryWrapper 来构造查询条件
+        LambdaQueryWrapper<Emprole> emproleLambdaQueryWrapper = new LambdaQueryWrapper<>();
+// 添加查询条件
+        emproleLambdaQueryWrapper.eq(Emprole::getEmpId, id);
 
+// 查询数据，假设是一个 List<Role>
+        List<Emprole> roles = emproleService.list(emproleLambdaQueryWrapper);
+
+// 提取 id 存入 roleIds 数组
+        List<Integer> roleIds = roles.stream()
+                .map(Emprole::getRoleId)  // 提取 Role 的 id
+                .collect(Collectors.toList());
+
+// 将 roleIds 放入 object 中
+        object.put("roleIds", roleIds);
         // 如果没有找到对应的员工，返回错误信息
-        if (emp == null) {
+        if (object == null) {
             return Result.error("未找到该员工");
         }
 
         // 返回成功的响应，包含员工信息
-        return Result.success(emp);
+        return Result.success(object);
     }
+
+    //分配角色
+//    @PutMapping("/user/assignRoles")
+//    public Result update1(@RequestBody Emp emp) {
+//        // 更新操作
+//        boolean isUpdated = empService.updateById(emp);
+//
+//        if (isUpdated) {
+//            // 如果更新成功，返回成功消息
+//            return Result.success("成功");
+//        } else {
+//            // 如果更新失败，返回错误消息
+//            return Result.error("更新失败");
+//        }
+//    }
+
     //获取所有员工基本信息
     @GetMapping("/user/all")
     public Result getAllEmployees() {
@@ -83,10 +119,11 @@ public class EmpController {
         // 返回成功的响应，包含所有员工信息
         return Result.success(Employees);
     }
+
     @GetMapping("/user")
-    public Result<Page> page(Integer page,Integer pagesize,String keyword){
+    public Result<Page> page(Integer page, Integer pagesize, String keyword) {
         Page page1 = new Page(page, pagesize);
-        return  empService.selectPage(page1,keyword);
+        return empService.selectPage(page1, keyword);
 
     }
 

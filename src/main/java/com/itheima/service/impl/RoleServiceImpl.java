@@ -24,5 +24,14 @@ public class RoleServiceImpl extends ServiceImpl<RoleMapper, Role> implements Ro
         Page page1 = roleMapper.selectPage(page, roleLambdaQueryWrapper);
         return Result.success(page1);
     }
-
+    @Override
+    public Result<Page> selectPage1(Page page, Integer state) {
+        // 创建 LambdaQueryWrapper 来构造查询条件
+        LambdaQueryWrapper<Role> roleLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        // 添加查询条件，筛选出 state 为 1 的记录
+        roleLambdaQueryWrapper.eq(Role::getState, 1);
+        // 调用 Mapper 的 selectPage 方法进行分页查询
+        Page page1 = roleMapper.selectPage(page, roleLambdaQueryWrapper);
+        return Result.success(page1);
+    }
 }

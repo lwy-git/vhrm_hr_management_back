@@ -64,5 +64,10 @@ public class RoleController {
         Page page1 = new Page(page, pagesize);
         return roleService.selectPage(page1);
     }
+    @GetMapping("/list/enabled")
+    public Result<Page> page1(Integer page, Integer pagesize,Integer state) {
+        Page page1 = new Page(page, pagesize);
+        return roleService.selectPage1(page1,state);
+    }
 
 }
