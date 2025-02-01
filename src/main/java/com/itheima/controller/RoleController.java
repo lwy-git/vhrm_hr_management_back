@@ -1,12 +1,21 @@
 package com.itheima.controller;
 
+import com.alibaba.fastjson.JSONObject;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.itheima.pojo.Result;
 import com.itheima.pojo.Role;
+import com.itheima.pojo.RolePermission;
+import com.itheima.service.EmpService;
+import com.itheima.service.EmproleService;
+import com.itheima.service.RolePermissionService;
 import com.itheima.service.RoleService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
+import java.util.stream.Collectors;
 
 @Slf4j
 @RestController
@@ -14,7 +23,8 @@ import org.springframework.web.bind.annotation.*;
 public class RoleController {
     @Autowired
     private RoleService roleService;
-
+    @Autowired
+    private RolePermissionService rolePermissionService;
     @PostMapping("/add")
     public Result add(@RequestBody Role role) {
         roleService.save(role);
@@ -55,9 +65,27 @@ public class RoleController {
             return Result.error("未找到该角色信息");
         }
 
-        // 返回成功的响应，包含角色信息
-        return Result.success(role);
+        // 创建 LambdaQueryWrapper 来构造查询条件
+        LambdaQueryWrapper<RolePermission> rolepermLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        // 添加查询条件，查询该角色对应的所有权限
+        rolepermLambdaQueryWrapper.eq(RolePermission::getRoleId, id);
+
+        // 查询数据，假设是一个 List<Roleperm>
+        List<RolePermission> roleperms = rolePermissionService.list(rolepermLambdaQueryWrapper);
+
+        // 提取权限 id 存入 permIds 数组
+        List<Integer> permIds = roleperms.stream()
+                .map(RolePermission::getPermissionId)  // 提取权限的 id
+                .collect(Collectors.toList());
+
+        // 将权限 id 列表放入角色对象中
+        JSONObject object = JSONObject.parseObject(JSONObject.toJSONString(role));
+        object.put("permIds", permIds);
+
+        // 返回成功的响应，包含角色信息和权限 id
+        return Result.success(object);
     }
+
 
     @GetMapping("/list")
     public Result<Page> page(Integer page, Integer pagesize) {
