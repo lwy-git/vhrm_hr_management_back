@@ -31,7 +31,22 @@ public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpSe
         Emp emp1 = empMapper.selectOne(empLambdaQueryWrapper);
         return emp1;
     }
-
+    @Override
+    // 通过用户 ID 或用户名获取用户信息
+    public Emp getUserByIdOrUsername(Long userId, String username) {
+        // 如果传入了用户 ID，则根据 ID 查询
+        if (userId != null) {
+            return this.getById(userId);  // 使用 MyBatis-Plus 提供的 getById 方法
+        }
+        // 如果传入了用户名，则根据用户名查询
+        else if (username != null && !username.isEmpty()) {
+            // 通过 wrapper 查询用户（使用 MyBatis-Plus 的条件构造器）
+            return this.lambdaQuery()
+                    .eq(Emp::getUsername, username)
+                    .one();  // 使用 one() 方法获取唯一结果
+        }
+        return null;  // 如果都没有传入，返回 null 或抛出异常
+    }
     @Override
     public Result<Page> selectPage(Page page, String keyWord) {
         // 创建LambdaQueryWrapper来构造查询条件

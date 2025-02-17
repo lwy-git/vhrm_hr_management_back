@@ -59,6 +59,35 @@ public class EmpController {
             return Result.error("更新失败");
         }
     }
+    @PutMapping("/user/updatePass/{id}")
+    public Result updatePassword(@PathVariable Long id, @RequestBody UpdatePasswordRequest request) {
+        // 1. 获取用户信息
+        Emp emp = empService.getById(id);
+        if (emp == null) {
+            return Result.error("用户不存在");
+        }
+        // 2. 校验旧密码是否正确
+        if (!emp.getPassword().equals(request.getOldPassword())) {
+            return Result.error("旧密码不正确");
+        }
+        // 3. 校验新密码与确认密码是否一致
+        if (!request.getNewPassword().equals(request.getConfirmPassword())) {
+            return Result.error("新密码与确认密码不一致");
+        }
+        // 4. 校验新密码是否符合要求（可以根据需要添加更多的密码验证规则）
+        if (request.getNewPassword().length() < 6) {
+            return Result.error("新密码长度必须大于6个字符");
+        }
+        // 5. 更新密码
+        emp.setPassword(request.getNewPassword());
+
+        boolean isUpdated = empService.updateById(emp);
+        if (isUpdated) {
+            return Result.success("密码更新成功");
+        } else {
+            return Result.error("密码更新失败");
+        }
+    }
 
     //获取员工基本信息
     @GetMapping("/user/{id}")
@@ -90,20 +119,6 @@ public class EmpController {
         return Result.success(object);
     }
 
-    //分配角色
-//    @PutMapping("/user/assignRoles")
-//    public Result update1(@RequestBody Emp emp) {
-//        // 更新操作
-//        boolean isUpdated = empService.updateById(emp);
-//
-//        if (isUpdated) {
-//            // 如果更新成功，返回成功消息
-//            return Result.success("成功");
-//        } else {
-//            // 如果更新失败，返回错误消息
-//            return Result.error("更新失败");
-//        }
-//    }
 
     //获取所有员工基本信息
     @GetMapping("/user/all")
