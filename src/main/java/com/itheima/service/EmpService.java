@@ -22,5 +22,4 @@ public interface EmpService extends IService<Emp> {
     Emp login(Emp emp);
     Emp getUserByIdOrUsername(Long userId, String usernam);
     Result<Page> selectPage(Page page, String keyWord);
-
 }

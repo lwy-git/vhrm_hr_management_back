@@ -11,7 +11,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import javax.servlet.http.HttpServletResponse;
+import javax.servlet.http.HttpSession;
 import java.beans.BeanProperty;
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -30,6 +33,57 @@ public class LoginController {
 
     @Autowired
     private PermissionService permissionService;
+    @RequestMapping(value = "/checkCode")  // 映射到请求路径 "/checkCode"
+    public void checkCode(HttpServletResponse response, HttpSession session, Integer type) throws IOException {
+        // 创建验证码生成工具，参数为宽度100、高度38、4个字符和字符长度为10
+        CreateImageCode vCode = new CreateImageCode(100, 38, 4, 10);
+
+        // 设置响应头，确保浏览器不会缓存验证码图片
+        response.setHeader("Pragma", "no-cache");  // 避免旧验证码被缓存
+        response.setHeader("Cache-Control", "no-cache");  // 防止浏览器缓存
+        response.setDateHeader("Expires", 0);  // 设置过期时间为0，防止缓存
+        response.setContentType("image/jpeg");  // 设置响应内容类型为图片格式（JPEG）
+
+        // 获取生成的验证码文本
+        String code = vCode.getCode();
+
+        // 如果没有传入type参数或type为0，则将验证码保存到session中
+        if (type == null || type == 0) {
+            session.setAttribute(Constants.CHECK_CODE_KEY, code);  // 保存验证码到session
+        }
+
+        // 将生成的验证码图片写入响应流，返回给前端
+        vCode.write(response.getOutputStream());
+    }
+
+    @RequestMapping(value = "/verifyCode", method = RequestMethod.POST)  // 映射到请求路径 "/verifyCode"，POST请求
+    @ResponseBody  // 该方法返回布尔值，直接写入响应体
+    public boolean verifyCode(@RequestBody VerifyCodeRequest request, HttpSession session, Integer type) {
+        // 从请求体中获取传递的验证码（imageCode）
+        String imageCode = request.getImageCode();  // 获取请求体中的imageCode
+
+        // 打印接收到的验证码，方便调试
+        System.out.println("接收到的验证码: " + imageCode);
+
+        // 获取session中存储的验证码
+        String storedCode = null;
+
+        // 判断类型，如果为null或0，获取默认验证码
+        if (type == null || type == 0) {
+            storedCode = (String) session.getAttribute(Constants.CHECK_CODE_KEY);  // 从session中获取默认验证码
+        }
+
+        // 如果session中没有验证码，则验证失败，返回false
+        if (storedCode == null) {
+            return false;  // 如果session中没有存储验证码，返回false
+        }
+
+        // 比较传入的验证码和session中保存的验证码，忽略大小写
+        return storedCode.equalsIgnoreCase(imageCode);  // 如果两者相同，返回true，否则返回false
+    }
+
+
+
     @PostMapping("/login")
     public Result login(@RequestBody Emp emp){
         log.info("员工登录: {}", emp);  // 记录日志，输出登录的员工信息
