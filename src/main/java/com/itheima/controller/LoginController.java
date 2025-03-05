@@ -135,4 +135,15 @@ public class LoginController {
         // 如果登录失败，返回错误信息
         return Result.error("用户名或密码错误");
     }
+    @PostMapping("/register")
+    public Result register(@RequestBody Emp emp){
+        log.info("员工注册: {}", emp);  // 记录日志，输出登录的员工信息
+        Emp e = empService.register(emp);  // 调用注册服务，验证员工信息
+        // 如果注册失败（例如手机号已存在），返回相应的错误信息
+        if (e == null) {
+            return Result.error("手机号已存在");  // 返回失败的Result
+        }
+        // 注册成功，返回成功信息和用户信息
+        return Result.success(e);  // 返回成功的Result
+    }
 }

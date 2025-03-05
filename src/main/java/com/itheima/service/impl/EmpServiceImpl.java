@@ -9,6 +9,7 @@ import com.itheima.pojo.Emp;
 import com.itheima.pojo.Result;
 import com.itheima.service.EmpService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
 
 @Service
@@ -25,6 +26,31 @@ public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpSe
         Emp emp1 = empMapper.selectOne(empLambdaQueryWrapper);
         return emp1;
     }
+    @Override
+    public Emp register(Emp emp) {
+        // 检查手机号是否已存在
+        LambdaQueryWrapper<Emp> empLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        empLambdaQueryWrapper.eq(Emp::getMobile, emp.getMobile());
+        Emp existingEmp = empMapper.selectOne(empLambdaQueryWrapper);
+
+        // 如果手机号已存在，返回null 或 自定义错误信息
+        if (existingEmp != null) {
+            return null; // 用户已存在，返回null或抛出异常
+        }
+
+        // 加密密码
+//        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
+//        String encryptedPassword = passwordEncoder.encode(emp.getPassword());
+//        emp.setPassword(encryptedPassword); // 设置加密后的密码
+
+        // 如果手机号不存在，则插入新用户
+        empMapper.insert(emp);
+
+        // 返回注册后的用户信息（包括可能的数据库生成的id等）
+        return emp;
+    }
+
+
     @Override
     // 通过用户 ID 或用户名获取用户信息
     public Emp getUserByIdOrUsername(Long userId, String username) {
