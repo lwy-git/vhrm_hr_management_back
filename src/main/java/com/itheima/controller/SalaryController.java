@@ -58,11 +58,19 @@ public class SalaryController {
         // 返回成功的响应，包含薪资信息
         return Result.success(salary);
     }
+    //工资管理列表
 
     @GetMapping("/list")
     public Result<Page> page(Integer page, Integer pagesize, String keyword) {
         Page page1 = new Page(page, pagesize);
         return salaryService.selectPage(page1, keyword);
+
+    }
+    //我的工资列表
+    @GetMapping("/myList")
+    public Result<Page> page(Integer page, Integer pagesize, Integer employeeId,String month) {
+        Page page1 = new Page(page, pagesize);
+        return salaryService.selectPage1(page1, employeeId,month);
 
     }
 }

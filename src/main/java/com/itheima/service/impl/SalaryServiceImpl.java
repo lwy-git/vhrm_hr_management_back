@@ -22,7 +22,6 @@ public class SalaryServiceImpl extends ServiceImpl<SalaryMapper, Salary> impleme
     private SalaryMapper salaryMapper;
 
     @Override
-//    Result<Page> selectPage(Page page, String keyWord);
     public Result<Page> selectPage(Page page, String keyWord) {
         // 创建LambdaQueryWrapper来构造查询条件
         LambdaQueryWrapper<Salary> salaryLambdaQueryWrapper = new LambdaQueryWrapper<>();
@@ -35,6 +34,26 @@ public class SalaryServiceImpl extends ServiceImpl<SalaryMapper, Salary> impleme
         Page page1 = salaryMapper.selectPage(page, salaryLambdaQueryWrapper);
         return Result.success(page1);
     }
+    @Override
+    public Result<Page> selectPage1(Page page, Integer employeeId, String month) {
+        // 创建LambdaQueryWrapper来构造查询条件
+        LambdaQueryWrapper<Salary> salaryLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
+        // 根据Id进行查询（假设Id为员工的唯一标识符）
+        if (employeeId != null) {
+            salaryLambdaQueryWrapper.eq(Salary::getEmployeeId, employeeId);
+        }
+
+        // 根据Month进行查询（假设是某个月的工资记录）
+        if (StringUtils.isNotBlank(month)) {
+            salaryLambdaQueryWrapper.eq(Salary::getMonth, month);
+        }
+
+        // 调用Mapper的selectPage方法进行分页查询
+        Page<Salary> page1 = salaryMapper.selectPage(page, salaryLambdaQueryWrapper);
+
+        // 返回查询结果
+        return Result.success(page1);
+    }
 
 }

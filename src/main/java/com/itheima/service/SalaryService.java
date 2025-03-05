@@ -12,5 +12,5 @@ import com.itheima.pojo.Salary;
  */
 public interface SalaryService extends IService<Salary> {
     Result<Page> selectPage(Page page, String keyWord);
-
+    Result<Page> selectPage1(Page page,  Integer employeeId,String month);
 }
