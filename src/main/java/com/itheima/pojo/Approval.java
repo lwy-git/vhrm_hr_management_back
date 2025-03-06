@@ -15,6 +15,7 @@ public class Approval implements Serializable {
     @TableId(type= IdType.AUTO)
     private Integer id; //ID
     private String applicant; //申请人
+    private Integer applicantId; //申请人id
     private String type; //申请方式
     private String reason; //申请原因
     private String applyTime; //申请时间

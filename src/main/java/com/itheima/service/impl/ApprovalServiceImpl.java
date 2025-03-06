@@ -17,7 +17,7 @@ public class ApprovalServiceImpl extends ServiceImpl<ApprovalMapper, Approval> i
     private ApprovalMapper approvalMapper;
 
     @Override
-    public Result<Page> selectPage(Page page, String applicant, String type, String status) {
+    public Result<Page> selectPage(Page page, String applicant, String type, String status,Integer applicantId) {
         // 创建LambdaQueryWrapper来构造查询条件
         LambdaQueryWrapper<Approval> approvalLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
@@ -32,6 +32,10 @@ public class ApprovalServiceImpl extends ServiceImpl<ApprovalMapper, Approval> i
         // 查询条件是审批状态（status）
         if (StringUtils.isNotBlank(status)) {
             approvalLambdaQueryWrapper.eq(Approval::getStatus, status);
+        }
+        // 查询条件是申请人id（applicantId）
+        if (applicantId != null) {
+            approvalLambdaQueryWrapper.eq(Approval::getApplicantId, applicantId);
         }
 
         // 调用Mapper的selectPage方法进行分页查询
