@@ -60,9 +60,9 @@ public class PerformanceController {
     }
 
     @GetMapping("/list")
-    public Result<Page> page(Integer page, Integer pagesize, String employeeName,String period,String level ) {
+    public Result<Page> page(Integer page, Integer pagesize, String employeeName,Integer employeeId,String period,String level ) {
         Page page1 = new Page(page, pagesize);
-        return performanceService.selectPage(page1, employeeName,period,level);
+        return performanceService.selectPage(page1, employeeName,employeeId,period,level);
     }
 
 }

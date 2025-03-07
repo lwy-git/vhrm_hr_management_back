@@ -6,5 +6,5 @@ import com.itheima.pojo.Performance;
 import com.itheima.pojo.Result;
 
 public interface PerformanceService extends IService<Performance> {
-    Result<Page> selectPage(Page page, String employeeName,String period,String level );
+    Result<Page> selectPage(Page page, String employeeName,Integer employeeId,String period,String level );
 }
