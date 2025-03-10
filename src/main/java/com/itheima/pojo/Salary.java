@@ -17,9 +17,10 @@ public class Salary implements Serializable {
     private Integer employeeId;//员工id
     private String employeeName; //员工名称
     private String baseSalary; //基本工资
-    private String performanceSalary; //基本工资
+    private String level; //绩效等级，根据员工id和日期查询绩效等级
+    private String performanceSalary; //绩效工资
     private String bonus; //奖金
     private String deduction; //扣款
     private String actualSalary; //实发工资
-    private String month; //发薪日期
+    private String month; //日期
 }
