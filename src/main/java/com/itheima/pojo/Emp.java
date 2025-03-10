@@ -34,4 +34,6 @@ public class Emp implements Serializable {
     private String timeofentry; //员工入职时间
     private String correctionTime; //员工转正时间
     private Integer departmentId; //ID
+    private Integer age; //年龄
+    private String education; //学历
 }
