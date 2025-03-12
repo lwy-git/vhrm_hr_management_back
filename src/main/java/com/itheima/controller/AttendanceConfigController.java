@@ -5,12 +5,14 @@ import com.itheima.pojo.AttendanceConfig;
 import com.itheima.pojo.Result;
 import com.itheima.service.AttendanceConfigService;
 import com.itheima.service.AttendanceService;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
 import java.util.List;
+import java.util.stream.Collectors;
 
 @RestController
 @RequestMapping("/attendanceConfig")
@@ -70,9 +72,9 @@ public class AttendanceConfigController {
         LocalTime checkin = parseTime(checkinTime);
         LocalTime checkout = parseTime(checkoutTime);
 
-        // 如果没有签到时间或者签退时间，视为缺卡
+        // 如果没有签到时间或者签退时间，视为旷工
         if (checkin == null || checkout == null) {
-            return 4; // 缺卡
+            return 4; // 旷工
         }
 
         // 判断迟到
@@ -115,4 +117,45 @@ public class AttendanceConfigController {
         // 返回成功响应
         return Result.success(config);
     }
+    @GetMapping("/getAttendanceConfigList")
+    public Result getAttendanceConfigList() {
+        List<AttendanceConfig> configList = attendanceConfigService.list(); // 获取所有考勤配置数据
+        return Result.success(configList); // 直接返回实体列表，不需要手动映射
+    }
+
+    @PostMapping("/updateAttendanceConfig")
+    public Result updateAttendanceConfig(@RequestBody List<AttendanceConfig> updatedConfigs) {
+        // 用于统计更新成功的考勤配置数量
+        int successCount = 0;
+        // 遍历前端传来的考勤配置对象数组
+        for (AttendanceConfig updatedConfig : updatedConfigs) {
+            // 根据考勤配置对象中的id，从数据库中查询现有的考勤配置
+            AttendanceConfig existingConfig = attendanceConfigService.getById(updatedConfig.getId());
+            // 如果从数据库中未查询到对应的考勤配置，则跳过本次循环，不进行后续更新操作
+            if (existingConfig == null) {
+                continue;
+            }
+
+            // 使用 BeanUtils 的 copyProperties 方法，将前端传来的更新后的考勤配置对象的属性值
+            // 复制到从数据库中查询出的现有考勤配置对象上，排除id属性，避免覆盖
+            BeanUtils.copyProperties(updatedConfig, existingConfig, "id");
+
+            // 调用服务层方法，将更新后的考勤配置对象更新到数据库中
+            boolean updateSuccess = attendanceConfigService.updateById(existingConfig);
+            // 如果更新成功，将成功计数加1
+            if (updateSuccess) {
+                successCount++;
+            }
+        }
+
+        // 根据更新成功的数量返回不同的结果信息
+        if (successCount == updatedConfigs.size()) {
+            return Result.success("考勤配置全部更新成功");
+        } else if (successCount > 0) {
+            return Result.success("部分考勤配置更新成功，成功更新数量：" + successCount);
+        } else {
+            return Result.error("考勤配置更新失败");
+        }
+    }
+
 }
