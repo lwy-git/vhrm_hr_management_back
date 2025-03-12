@@ -2,7 +2,6 @@ package com.itheima.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.itheima.pojo.Approval;
-import com.itheima.pojo.Attendance;
 import com.itheima.pojo.Result;
 import com.itheima.service.ApprovalService;
 import lombok.extern.slf4j.Slf4j;
