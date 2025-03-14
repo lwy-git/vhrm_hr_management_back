@@ -33,6 +33,7 @@ public class AttendanceConfigController {
         // 获取前端传递的上班时间和下班时间
         String morningStartTime = attendanceConfig.getMorningStartTime();
         String afternoonEndTime = attendanceConfig.getAfternoonEndTime();
+        String attendceBonus = attendanceConfig.getAttendceBonus();
         // 查询并更新考勤配置表的数据
         AttendanceConfig existingConfig = attendanceConfigService.getById(1L);
         if (existingConfig == null) {
@@ -40,11 +41,13 @@ public class AttendanceConfigController {
             existingConfig = new AttendanceConfig();
             existingConfig.setMorningStartTime(morningStartTime);
             existingConfig.setAfternoonEndTime(afternoonEndTime);
+            existingConfig.setAttendceBonus(attendceBonus);
             attendanceConfigService.save(existingConfig);  // 如果没有记录则保存新的配置
         } else {
             // 更新现有配置
             existingConfig.setMorningStartTime(morningStartTime);
             existingConfig.setAfternoonEndTime(afternoonEndTime);
+            existingConfig.setAttendceBonus(attendceBonus);
             attendanceConfigService.updateById(existingConfig);  // 更新配置
         }
         // 查询数据库中所有员工的考勤记录
@@ -264,8 +267,48 @@ public class AttendanceConfigController {
             return 0; // 如果时间格式无效，则返回0分钟
         }
     }
+    @GetMapping("/calculateFullAttendanceBonus")
+    public Result calculateFullAttendanceBonus(@RequestParam Integer employeeId, @RequestParam String month) {
+        // 获取所有的考勤配置数据
+        List<AttendanceConfig> configList = attendanceConfigService.list();
 
+        // 判断配置是否存在，避免索引越界
+        if (configList.isEmpty()) {
+            return Result.error("不存在的配置");
+        }
 
+        // 获取全勤奖金额（来自考勤配置的第一条记录）
+        String attendanceBonusStr = configList.get(0).getAttendceBonus();
 
+        // 将字符串类型的全勤奖金额转换为 BigDecimal
+        BigDecimal fullAttendanceBonus = null;
+        try {
+            fullAttendanceBonus = new BigDecimal(attendanceBonusStr);
+        } catch (NumberFormatException e) {
+            return Result.error("全勤奖类型错误");
+        }
 
+        // 根据员工 ID 和月份查询该员工的考勤记录
+        List<Attendance> attendanceRecords = attendanceService.getRecordsByEmployeeAndMonth(employeeId, month);
+
+        // 判断是否全勤
+        boolean isFullAttendance = true;
+
+        // 遍历每一条考勤记录，检查状态是否都是“1”
+        for (Attendance record : attendanceRecords) {
+            // 如果任何一条记录的状态不是“1”，则认为不是全勤
+            if (record.getStatus() != 1) {
+                isFullAttendance = false;
+                break; // 一旦发现有不符合全勤的情况，就可以提前退出循环
+            }
+        }
+
+        // 如果是全勤，返回全勤奖
+        if (isFullAttendance) {
+            return Result.success(fullAttendanceBonus);
+        } else {
+            // 如果不是全勤，返回相应的提示或默认值
+            return Result.success("无法获得全勤奖");
+        }
+    }
 }

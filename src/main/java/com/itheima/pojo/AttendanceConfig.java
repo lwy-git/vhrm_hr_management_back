@@ -26,5 +26,5 @@ public class AttendanceConfig implements Serializable {
     private String dedPeriodLower; //扣款金额下限
     private String dedPeriodUpper; //扣款金额上限
     private String dedAbsence; //旷工罚款
-
+    private String attendceBonus; //全勤奖金额
 }
