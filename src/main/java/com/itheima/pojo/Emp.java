@@ -1,5 +1,6 @@
 package com.itheima.pojo;
 
+import com.alibaba.excel.annotation.ExcelProperty;
 import com.baomidou.mybatisplus.annotation.IdType;
 import com.baomidou.mybatisplus.annotation.TableField;
 import com.baomidou.mybatisplus.annotation.TableId;
@@ -36,4 +37,18 @@ public class Emp implements Serializable {
     private Integer departmentId; //ID
     private Integer age; //年龄
     private String education; //学历
+
+    public Emp(String username, String password, String mobile, String workNumber, String staffPhoto, Integer formOfEmployment, String departmentName, String timeofentry, String correctionTime, Integer age, String education) {
+        this.username = username;
+        this.password = password;
+        this.mobile = mobile;
+        this.workNumber = workNumber;
+        this.staffPhoto = staffPhoto;
+        this.formOfEmployment = formOfEmployment;
+        this.departmentName = departmentName;
+        this.timeofentry = timeofentry;
+        this.correctionTime = correctionTime;
+        this.age = age;
+        this.education = education;
+    }
 }
