@@ -11,6 +11,8 @@ import com.itheima.service.AttendanceService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
+
 @Service
 public class AttendanceServiceImpl extends ServiceImpl<AttendanceMapper, Attendance> implements AttendanceService {
     @Autowired
@@ -34,6 +36,18 @@ public class AttendanceServiceImpl extends ServiceImpl<AttendanceMapper, Attenda
         // 调用Mapper的selectPage方法进行分页查询
         Page page1 = attendanceMapper.selectPage(page, attendanceLambdaQueryWrapper);
         return Result.success(page1);
+    }
+    @Override
+    public List<Attendance> getRecordsByEmployeeAndMonth(Integer employeeId, String month) {
+        // 使用 LambdaQueryWrapper 构建查询条件
+        LambdaQueryWrapper<Attendance> queryWrapper = new LambdaQueryWrapper<>();
+
+        // 根据员工 ID 和月份查询考勤记录
+        queryWrapper.eq(Attendance::getEmployeeId, employeeId)
+                .like(Attendance::getAttendanceDate, month); // 假设 attendanceDate 是日期字符串，匹配月份
+
+        // 查询并返回考勤记录列表
+        return attendanceMapper.selectList(queryWrapper);
     }
 
 }

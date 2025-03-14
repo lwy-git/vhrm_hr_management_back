@@ -1,5 +1,6 @@
 package com.itheima.controller;
 
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.itheima.pojo.Attendance;
 import com.itheima.pojo.AttendanceConfig;
 import com.itheima.pojo.Result;
@@ -9,9 +10,13 @@ import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
+import java.time.Duration;
 import java.time.LocalTime;
 import java.time.format.DateTimeParseException;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @RestController
@@ -22,6 +27,7 @@ public class AttendanceConfigController {
     private AttendanceService attendanceService;
     @Autowired
     private AttendanceConfigService attendanceConfigService;
+
     @PostMapping("/updateAllAttendance")
     public Result updateAllAttendance(@RequestBody AttendanceConfig attendanceConfig) {
         // 获取前端传递的上班时间和下班时间
@@ -78,18 +84,24 @@ public class AttendanceConfigController {
         }
 
         // 判断迟到
-        if (checkin.isAfter(morningStart)) {
+        boolean isLate = checkin.isAfter(morningStart);
+
+        // 判断早退
+        boolean isEarlyLeave = checkout.isBefore(afternoonEnd);
+        // 判断迟到
+        if (isLate) {
             return 2; // 迟到
         }
 
         // 判断早退
-        if (checkout.isBefore(afternoonEnd)) {
+        if (isEarlyLeave) {
             return 3; // 早退
         }
 
         // 正常考勤
         return 1; // 正常
     }
+
 
     // 时间解析方法，带有异常处理
     private LocalTime parseTime(String timeStr) {
@@ -117,6 +129,7 @@ public class AttendanceConfigController {
         // 返回成功响应
         return Result.success(config);
     }
+
     @GetMapping("/getAttendanceConfigList")
     public Result getAttendanceConfigList() {
         List<AttendanceConfig> configList = attendanceConfigService.list(); // 获取所有考勤配置数据
@@ -157,5 +170,102 @@ public class AttendanceConfigController {
             return Result.error("考勤配置更新失败");
         }
     }
+
+    //计算月度扣款
+    @GetMapping("/calculateDeduction")
+    public Result calculateDeduction(@RequestParam Integer employeeId, @RequestParam String month) {
+        // 获取所有的考勤配置数据
+        List<AttendanceConfig> configList = attendanceConfigService.list();
+
+        // 根据员工 ID 和月份查询该员工的考勤记录
+        List<Attendance> attendanceRecords = attendanceService.getRecordsByEmployeeAndMonth(employeeId, month);
+
+        // 用于存储总扣款金额
+        BigDecimal totalDeduction = BigDecimal.ZERO;
+
+        // 遍历每一条考勤记录
+        for (Attendance record : attendanceRecords) {
+            // 遍历每一条考勤配置
+            for (AttendanceConfig config : configList) {
+                // 如果该考勤配置启用，则进行处理
+                if (config.getIsEnable() == 1) {
+                    // 根据考勤状态（迟到、早退、旷工）来执行相应的扣款逻辑
+                    if ("1".equals(config.getDedTypeCode()) && record.getStatus() == 2) { // 迟到扣款
+                        totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "late"));
+                    } else if ("2".equals(config.getDedTypeCode()) && record.getStatus() == 3) { // 早退扣款
+                        totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "earlyLeave"));
+                    } else if ("3".equals(config.getDedTypeCode()) && record.getStatus() == 4) { // 旷工扣款
+                        totalDeduction = totalDeduction.add(calculateAbsenceDeduction(record, config));
+                    }
+                }
+            }
+        }
+
+        // 返回计算得到的总扣款金额
+        return Result.success(totalDeduction);
+    }
+
+    // 公共扣款计算方法（用于迟到和早退）
+    private BigDecimal calculateDeductionForAttendance(Attendance record, AttendanceConfig config, String deductionType) {
+        BigDecimal deduction = BigDecimal.ZERO;
+
+        // 根据扣款类型来判断是迟到还是早退，并计算对应的分钟数
+        int minutes = 0;
+        if ("late".equals(deductionType)) {
+            minutes = calculateLateMinutes(record.getCheckinTime(), config.getMorningStartTime());
+        } else if ("earlyLeave".equals(deductionType)) {
+            minutes = calculateEarlyLeaveMinutes(record.getCheckoutTime(), config.getAfternoonEndTime());
+        }
+                if (minutes <= Integer.parseInt(config.getPeriodUpperLimit())) {
+                    deduction = new BigDecimal(config.getDedPeriodUpper()); // 对应扣款金额上限
+                } else if(minutes > Integer.parseInt(config.getPeriodLowerLimit())){
+                    deduction = new BigDecimal(config.getDedPeriodLower()); // 对应扣款金额下限
+                }
+        return deduction;
+    }
+
+    // 计算旷工扣款
+    private BigDecimal calculateAbsenceDeduction(Attendance record, AttendanceConfig config) {
+        BigDecimal deduction = BigDecimal.ZERO;
+
+        // 检查是否存在旷工情况
+        if (record.getStatus() == 4) {
+            // 如果是旷工，则按规定金额进行扣款
+            deduction = new BigDecimal(config.getDedAbsence());
+        }
+
+        return deduction;
+    }
+
+    // 计算迟到的分钟数
+    private int calculateLateMinutes(String checkinTime, String morningStartTime) {
+        try {
+            // 将考勤记录的签到时间与规定的上班时间转换为 LocalTime 对象
+            LocalTime checkin = LocalTime.parse(checkinTime);
+            LocalTime morningStart = LocalTime.parse(morningStartTime);
+
+            // 计算两者之间的时间差，返回其分钟数的绝对值
+            return (int) Math.abs(Duration.between(morningStart, checkin).toMinutes());
+        } catch (DateTimeParseException e) {
+            return 0; // 如果时间格式无效，则返回0分钟
+        }
+    }
+
+    // 计算早退的分钟数
+    private int calculateEarlyLeaveMinutes(String checkoutTime, String afternoonEndTime) {
+        try {
+            // 将考勤记录的退勤时间与规定的下班时间转换为 LocalTime 对象
+            LocalTime checkout = LocalTime.parse(checkoutTime);
+            LocalTime afternoonEnd = LocalTime.parse(afternoonEndTime);
+
+            // 计算两者之间的时间差，返回其分钟数的绝对值
+            return (int) Math.abs(Duration.between(checkout, afternoonEnd).toMinutes());
+        } catch (DateTimeParseException e) {
+            return 0; // 如果时间格式无效，则返回0分钟
+        }
+    }
+
+
+
 
 }

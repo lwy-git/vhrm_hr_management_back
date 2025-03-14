@@ -20,6 +20,6 @@ public class Attendance implements Serializable {
     private String attendanceDate; //考勤日期
     private String checkinTime; //签到时间
     private String checkoutTime; //签退时间
-    private Integer status;//考勤状态1正常2迟到3早退4旷工5外勤6请假
+    private Integer status;//考勤状态1正常2迟到3早退4旷工
     private String remark;//考勤描述
 }

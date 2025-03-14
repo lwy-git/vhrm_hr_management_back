@@ -1,12 +1,16 @@
 package com.itheima.controller;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.itheima.pojo.AttendanceConfig;
 import com.itheima.pojo.Result;
 import com.itheima.pojo.Salary;
+import com.itheima.service.AttendanceConfigService;
 import com.itheima.service.SalaryService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @Slf4j
 @RestController
@@ -14,7 +18,6 @@ import org.springframework.web.bind.annotation.*;
 public class SalaryController {
     @Autowired
     private SalaryService salaryService;
-
     @PostMapping("/add")
     public Result add(@RequestBody Salary salary) {
         salaryService.save(salary);
@@ -70,7 +73,7 @@ public class SalaryController {
     @GetMapping("/myList")
     public Result<Page> page(Integer page, Integer pagesize, Integer employeeId,String month) {
         Page page1 = new Page(page, pagesize);
-        return salaryService.selectPage1(page1, employeeId,month);
+        return salaryService.selectPage1(page1, employeeId, month);
 
     }
 }

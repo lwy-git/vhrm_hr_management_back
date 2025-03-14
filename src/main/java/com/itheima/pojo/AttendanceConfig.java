@@ -23,11 +23,8 @@ public class AttendanceConfig implements Serializable {
     private String name; //对应扣款类型的名称
     private String periodLowerLimit; //迟到时间段下限
     private String periodUpperLimit; //迟到时间段上限
-    private String timesLowerLimit; //次数下限
-    private String timesUpperLimit; //次数上限
-    private String dedAmonutLowerLimit; //扣款金额下限
-    private String dedAmonutUpperLimit; //扣款金额上限
-    private String absenceDays; //旷工天数
+    private String dedPeriodLower; //扣款金额下限
+    private String dedPeriodUpper; //扣款金额上限
     private String dedAbsence; //旷工罚款
-    private String absenceTimesUpperLimt;//矿工限制
+
 }
