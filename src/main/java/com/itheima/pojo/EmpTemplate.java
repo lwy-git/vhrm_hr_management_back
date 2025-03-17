@@ -48,20 +48,4 @@ public class EmpTemplate {
 
     @ExcelProperty("学历")
     private String education;
-    // 构造函数，接收10个参数
-//    public EmpTemplate(String username, String password, String mobile, String workNumber,
-//                       String staffPhoto, Integer formOfEmployment, String departmentName, String timeofentry,
-//                       String correctionTime, Integer age, String education) {
-//        this.username = username;
-//        this.password = password;
-//        this.mobile = mobile;
-//        this.workNumber = workNumber;
-//        this.staffPhoto = staffPhoto;
-//        this.formOfEmployment = formOfEmployment;
-//        this.departmentName = departmentName;
-//        this.timeofentry = timeofentry;
-//        this.correctionTime = correctionTime;
-//        this.age = age;
-//        this.education = education;
-//    }
 }

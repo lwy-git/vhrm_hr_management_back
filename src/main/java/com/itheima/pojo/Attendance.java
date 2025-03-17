@@ -22,4 +22,14 @@ public class Attendance implements Serializable {
     private String checkoutTime; //签退时间
     private Integer status;//考勤状态1正常2迟到3早退4旷工
     private String remark;//考勤描述
+
+    // 构造函数
+    public Attendance(String employeeName, String attendanceDate, String checkinTime, String checkoutTime, Integer status, String remark) {
+        this.employeeName = employeeName; // 员工姓名
+        this.attendanceDate = attendanceDate; // 考勤日期
+        this.checkinTime = checkinTime; // 上班时间
+        this.checkoutTime = checkoutTime; // 下班时间
+        this.status = status; // 考勤状态（如正常、迟到等）
+        this.remark = remark; // 备注
+    }
 }
