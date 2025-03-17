@@ -6,5 +6,5 @@ import com.itheima.pojo.Permission;
 import com.itheima.pojo.Result;;
 
 public interface PermissionService extends IService<Permission> {
-    Result<Page> selectPage(Page page);
+    Result<Page> selectPage(Page page,Integer enVisible);
 }

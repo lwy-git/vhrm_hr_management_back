@@ -41,7 +41,7 @@ public class EmpExcelController {
 
         // 模拟一些示例数据，通常这个数据可以为空，或者是一些简单的字段示例
         List<EmpTemplate> templateData = Arrays.asList(
-                new EmpTemplate("张三", "password123", "13800138000", "EMP001", "photo_url", 1, "IT", "2020-01-01", "2021-01-01", 30, "本科")
+//                new EmpTemplate("张三", "password123", "13800138000", "EMP001", "photo_url", 1, "IT", "2020-01-01", "2021-01-01", 30, "本科")
         );
 
         // 使用 EasyExcel 写入模板数据到响应输出流，生成 Excel 文件

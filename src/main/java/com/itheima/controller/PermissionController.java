@@ -60,9 +60,9 @@ public class PermissionController {
     }
 
     @GetMapping("/list")
-    public Result<Page> page(Integer page, Integer pagesize) {
+    public Result<Page> page(Integer page, Integer pagesize,Integer enVisible) {
         Page page1 = new Page(page, pagesize);
-        return permissionService.selectPage(page1);
+        return permissionService.selectPage(page1,enVisible);
     }
 
 }
