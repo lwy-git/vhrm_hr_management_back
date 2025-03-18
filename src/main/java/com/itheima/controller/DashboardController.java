@@ -64,13 +64,7 @@ public class DashboardController {
             else if (salary <= 20000) salaryDistribution[3]++;  // 小于等于20000的薪资计入第四个区间
             else salaryDistribution[4]++;  // 大于20000的薪资计入第五个区间
         });
-
-        // 6. 获取部门分布数据
-        List<Dept> departments = departmentService.list();  // 获取所有部门数据
-        Map<String, Long> departmentDistribution = departments.stream()  // 将部门数据转换为流
-                .collect(Collectors.groupingBy(Dept::getName, Collectors.counting()));  // 根据部门名称进行分组，计算每个部门的员工数量
-
-        // 7. 获取年龄分布数据 (假设按年龄段分布)
+        // 6. 获取年龄分布数据 (假设按年龄段分布)
         List<Emp> employees = empService.list();  // 获取所有员工数据
         int[] ageDistribution = new int[5];  // 创建一个数组用于记录年龄段分布，分为5个区间
         employees.forEach(emp -> {  // 遍历每个员工
@@ -81,6 +75,9 @@ public class DashboardController {
             else if (age <= 55) ageDistribution[3]++;  // 小于等于55岁的员工计入第四个区间
             else ageDistribution[4]++;  // 大于55岁的员工计入第五个区间
         });
+        //7.获取部门人数分布数据
+        Map<String, Long> departmentDistribution = employees.stream()   // 将部门数据转换为流
+                .collect(Collectors.groupingBy(emp -> emp.getDepartmentName(), Collectors.counting()));  // 根据部门名称进行分组，计算每个部门的员工数量
 
         // 8. 获取学历分布数据
         Map<String, Long> educationDistribution = employees.stream()  // 获取所有员工的学历信息，并转换为流
