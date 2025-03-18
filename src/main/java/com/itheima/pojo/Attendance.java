@@ -24,7 +24,8 @@ public class Attendance implements Serializable {
     private String remark;//考勤描述
 
     // 构造函数
-    public Attendance(String employeeName, String attendanceDate, String checkinTime, String checkoutTime, Integer status, String remark) {
+    public Attendance(Integer employeeId,String employeeName, String attendanceDate, String checkinTime, String checkoutTime, Integer status, String remark) {
+        this.employeeId=employeeId;
         this.employeeName = employeeName; // 员工姓名
         this.attendanceDate = attendanceDate; // 考勤日期
         this.checkinTime = checkinTime; // 上班时间

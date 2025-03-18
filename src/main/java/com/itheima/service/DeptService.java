@@ -9,5 +9,5 @@ import com.itheima.pojo.Dept;
  * 部门管理
  */
 public interface DeptService extends IService<Dept> {
-
+    Integer findDepartmentIdByName(String departmentName);
 }

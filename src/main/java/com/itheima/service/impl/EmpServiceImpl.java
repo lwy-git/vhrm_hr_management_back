@@ -80,4 +80,17 @@ public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpSe
         Page page1 = empMapper.selectPage(page, empLambdaQueryWrapper);
         return Result.success(page1);
     }
+    @Override
+    public Integer findEmployeeIdByUsername(String username) {
+        // 创建LambdaQueryWrapper来构造查询条件
+        LambdaQueryWrapper<Emp> empLambdaQueryWrapper = new LambdaQueryWrapper<>();
+        empLambdaQueryWrapper.eq(Emp::getUsername, username);  // 根据用户名查询员工
+
+        // 查询数据库获取员工信息
+        Emp employee = empMapper.selectOne(empLambdaQueryWrapper);
+
+        // 如果找到了员工，则返回其 ID，否则返回 null
+        return (employee != null) ? employee.getId() : null;
+    }
+
 }

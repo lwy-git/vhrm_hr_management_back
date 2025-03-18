@@ -23,4 +23,6 @@ public interface EmpService extends IService<Emp> {
     Emp register(Emp emp);
     Emp getUserByIdOrUsername(Long userId, String usernam);
     Result<Page> selectPage(Page page, String keyWord);
+    // 根据员工名称获取员工 ID
+    Integer findEmployeeIdByUsername(String username);
 }

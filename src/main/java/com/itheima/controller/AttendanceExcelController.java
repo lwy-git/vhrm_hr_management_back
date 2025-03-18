@@ -5,6 +5,7 @@ import com.itheima.pojo.Attendance;
 import com.itheima.pojo.AttendanceTemplate;
 import com.itheima.pojo.Result;
 import com.itheima.service.AttendanceService;
+import com.itheima.service.EmpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -27,6 +28,8 @@ public class AttendanceExcelController {
     @Autowired
     private AttendanceService attendanceService;
 
+    @Autowired
+    private EmpService empService;
     /**
      * 下载考勤模板
      * 这个方法用于下载一个 Excel 文件，作为上传考勤数据时的模板。
@@ -68,15 +71,23 @@ public class AttendanceExcelController {
                     .sheet()
                     .doReadSync();  // 同步读取 Excel 数据
 
-            // 将 Excel 中的 AttendanceTemplate 数据转换为实际的考勤对象，假设你有一个对应的实体类
-            List<Attendance> attendanceList = attendanceData.stream().map(attTemplate -> new Attendance(
-                    attTemplate.getEmployeeName(),
-                    attTemplate.getAttendanceDate(),
-                    attTemplate.getCheckinTime(),
-                    attTemplate.getCheckoutTime(),
-                    attTemplate.getStatus(),
-                    attTemplate.getRemark()
-            )).collect(Collectors.toList());
+            // 将 Excel 中的 AttendanceTemplate 数据转换为实际的考勤对象，并根据员工名称匹配员工 ID
+            List<Attendance> attendanceList = attendanceData.stream().map(attTemplate -> {
+                // 根据员工名称查询员工 ID
+                String employeeName = attTemplate.getEmployeeName();
+                Integer employeeId = empService.findEmployeeIdByUsername(employeeName);  // 通过员工名称获取 employeeId
+
+                // 创建考勤对象
+                return new Attendance(
+                        employeeId,  // 设置员工 ID
+                        attTemplate.getEmployeeName(),
+                        attTemplate.getAttendanceDate(),
+                        attTemplate.getCheckinTime(),
+                        attTemplate.getCheckoutTime(),
+                        attTemplate.getStatus(),
+                        attTemplate.getRemark()
+                );
+            }).collect(Collectors.toList());
 
             // 将转换后的考勤数据批量保存到数据库
             attendanceService.saveBatch(attendanceList);

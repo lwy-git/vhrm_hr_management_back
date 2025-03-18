@@ -4,6 +4,7 @@ import com.alibaba.excel.EasyExcel;
 import com.itheima.pojo.Emp;
 import com.itheima.pojo.EmpTemplate;
 import com.itheima.pojo.Result;
+import com.itheima.service.DeptService;
 import com.itheima.service.EmpService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
@@ -27,6 +28,8 @@ public class EmpExcelController {
     // 注入员工服务，用于操作数据库中的员工数据
     @Autowired
     private EmpService empService;
+    @Autowired
+    private DeptService deptService;
 
     /**
      * 下载员工模板
@@ -107,20 +110,31 @@ public class EmpExcelController {
                     .sheet()
                     .doReadSync();  // 同步读取 Excel 数据
 
-            // 将 Excel 中的 EmpTemplate 数据转换为实际的员工对象 Emp
-            List<Emp> employeeList = empData.stream().map(empTemplate -> new Emp(
-                    empTemplate.getUsername(),
-                    empTemplate.getPassword(),
-                    empTemplate.getMobile(),
-                    empTemplate.getWorkNumber(),
-                    empTemplate.getStaffPhoto(),
-                    empTemplate.getFormOfEmployment(),
-                    empTemplate.getDepartmentName(),
-                    empTemplate.getTimeofentry(),
-                    empTemplate.getCorrectionTime(),
-                    empTemplate.getAge(),
-                    empTemplate.getEducation()
-            )).collect(Collectors.toList());
+            // 遍历 EmpTemplate 数据，将其转换为 Emp 对象并根据部门名称查找部门 ID
+            List<Emp> employeeList = empData.stream().map(empTemplate -> {
+                // 通过部门名称查找部门 ID
+                Integer departmentId = deptService.findDepartmentIdByName(empTemplate.getDepartmentName());
+
+                // 将 Excel 中的 EmpTemplate 数据转换为 Emp 对象
+                Emp emp = new Emp(
+                        empTemplate.getUsername(),
+                        empTemplate.getPassword(),
+                        empTemplate.getMobile(),
+                        empTemplate.getWorkNumber(),
+                        empTemplate.getStaffPhoto(),
+                        empTemplate.getFormOfEmployment(),
+                        empTemplate.getDepartmentName(),
+                        empTemplate.getTimeofentry(),
+                        empTemplate.getCorrectionTime(),
+                        empTemplate.getAge(),
+                        empTemplate.getEducation()
+                );
+
+                // 设置部门 ID
+                emp.setDepartmentId(departmentId);
+
+                return emp;
+            }).collect(Collectors.toList());
 
             // 将转换后的员工数据批量保存到数据库
             empService.saveBatch(employeeList);
@@ -132,4 +146,5 @@ public class EmpExcelController {
             return Result.error("导入失败: " + e.getMessage());
         }
     }
+
 }
