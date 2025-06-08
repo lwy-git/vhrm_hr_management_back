@@ -21,7 +21,7 @@ public class ApprovalController {
     }
 
     @GetMapping("/list")
-    public Result<Page> page(Integer page, Integer pagesize, String applicant, String type, String status, Integer applicantId) {
+    public Result<Page> page(Integer page, Integer pagesize, String applicant, Integer type, Integer status, Integer applicantId) {
         Page page1 = new Page(page, pagesize);
         return approvalService.selectPage(page1, applicant, type, status, applicantId);
     }
@@ -56,8 +56,8 @@ public class ApprovalController {
 
         // 判断该记录是否存在
         if (existingApproval != null) {
-            // 如果记录存在，设置审批状态为 "approved"
-            existingApproval.setStatus("approved");
+            // 如果记录存在，设置审批状态为已审批
+            existingApproval.setStatus(1);
 
             // 更新审批记录到数据库
             boolean isUpdated = approvalService.updateById(existingApproval);
@@ -86,8 +86,8 @@ public class ApprovalController {
 
         // 判断该记录是否存在
         if (existingApproval != null) {
-            // 如果记录存在，设置审批状态为 "rejected"
-            existingApproval.setStatus("rejected");
+            // 如果记录存在，设置审批状态为已拒绝
+            existingApproval.setStatus(2);
 
             // 更新审批记录到数据库
             boolean isUpdated = approvalService.updateById(existingApproval);
@@ -116,8 +116,8 @@ public class ApprovalController {
 
         // 判断该记录是否存在
         if (existingApproval != null) {
-            // 如果记录存在，设置审批状态为 "callbacked"
-            existingApproval.setStatus("callbacked");
+            // 如果记录存在，设置审批状态为已撤销
+            existingApproval.setStatus(3);
 
             // 更新审批记录到数据库
             boolean isUpdated = approvalService.updateById(existingApproval);

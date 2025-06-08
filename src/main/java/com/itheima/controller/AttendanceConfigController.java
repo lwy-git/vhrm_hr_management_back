@@ -100,7 +100,10 @@ public class AttendanceConfigController {
         if (isEarlyLeave) {
             return 3; // 早退
         }
-
+        // 判断同时迟到和早退
+        if (isLate && isEarlyLeave) {
+            return 5; // 异常（同时迟到和早退）
+        }
         // 正常考勤
         return 1; // 正常
     }
@@ -141,13 +144,9 @@ public class AttendanceConfigController {
 
     @PostMapping("/updateAttendanceConfig")
     public Result updateAttendanceConfig(@RequestBody List<AttendanceConfig> updatedConfigs) {
-        // 用于统计更新成功的考勤配置数量
         int successCount = 0;
-        // 遍历前端传来的考勤配置对象数组
         for (AttendanceConfig updatedConfig : updatedConfigs) {
-            // 根据考勤配置对象中的id，从数据库中查询现有的考勤配置
             AttendanceConfig existingConfig = attendanceConfigService.getById(updatedConfig.getId());
-            // 如果从数据库中未查询到对应的考勤配置，则跳过本次循环，不进行后续更新操作
             if (existingConfig == null) {
                 continue;
             }
@@ -156,7 +155,6 @@ public class AttendanceConfigController {
             // 复制到从数据库中查询出的现有考勤配置对象上，排除id属性，避免覆盖
             BeanUtils.copyProperties(updatedConfig, existingConfig, "id");
 
-            // 调用服务层方法，将更新后的考勤配置对象更新到数据库中
             boolean updateSuccess = attendanceConfigService.updateById(existingConfig);
             // 如果更新成功，将成功计数加1
             if (updateSuccess) {
@@ -185,25 +183,26 @@ public class AttendanceConfigController {
 
         // 用于存储总扣款金额
         BigDecimal totalDeduction = BigDecimal.ZERO;
-
-        // 遍历每一条考勤记录
         for (Attendance record : attendanceRecords) {
-            // 遍历每一条考勤配置
             for (AttendanceConfig config : configList) {
-                // 如果该考勤配置启用，则进行处理
                 if (config.getIsEnable() == 1) {
-                    // 根据考勤状态（迟到、早退、旷工）来执行相应的扣款逻辑
-                    if ("1".equals(config.getDedTypeCode()) && record.getStatus() == 2) { // 迟到扣款
+                    if ("1".equals(config.getDedTypeCode()) && record.getStatus() == 2) {
                         totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "late"));
-                    } else if ("2".equals(config.getDedTypeCode()) && record.getStatus() == 3) { // 早退扣款
+                    } else if ("2".equals(config.getDedTypeCode()) && record.getStatus() == 3) {
                         totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "earlyLeave"));
-                    } else if ("3".equals(config.getDedTypeCode()) && record.getStatus() == 4) { // 旷工扣款
+                    } else if ("3".equals(config.getDedTypeCode()) && record.getStatus() == 4) {
                         totalDeduction = totalDeduction.add(calculateAbsenceDeduction(record, config));
+                    }
+                    else if ("1".equals(config.getDedTypeCode()) && record.getStatus() == 5) {
+                        // 异常（迟到和早退）扣款 - 迟到部分
+                        totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "late"));
+                    } else if ("2".equals(config.getDedTypeCode()) && record.getStatus() == 5) {
+                        // 异常（迟到和早退）扣款 - 早退部分
+                        totalDeduction = totalDeduction.add(calculateDeductionForAttendance(record, config, "earlyLeave"));
                     }
                 }
             }
         }
-
         // 返回计算得到的总扣款金额
         return Result.success(totalDeduction);
     }
@@ -220,9 +219,11 @@ public class AttendanceConfigController {
             minutes = calculateEarlyLeaveMinutes(record.getCheckoutTime(), config.getAfternoonEndTime());
         }
                 if (minutes <= Integer.parseInt(config.getPeriodUpperLimit())) {
-                    deduction = new BigDecimal(config.getDedPeriodUpper()); // 对应扣款金额上限
+                    // 对应扣款金额上限
+                    deduction = new BigDecimal(config.getDedPeriodUpper());
                 } else if(minutes > Integer.parseInt(config.getPeriodLowerLimit())){
-                    deduction = new BigDecimal(config.getDedPeriodLower()); // 对应扣款金额下限
+                    // 对应扣款金额下限
+                    deduction = new BigDecimal(config.getDedPeriodLower());
                 }
         return deduction;
     }
@@ -296,18 +297,15 @@ public class AttendanceConfigController {
 
         // 遍历每一条考勤记录，检查状态是否都是“1”
         for (Attendance record : attendanceRecords) {
-            // 如果任何一条记录的状态不是“1”，则认为不是全勤
             if (record.getStatus() != 1) {
                 isFullAttendance = false;
-                break; // 一旦发现有不符合全勤的情况，就可以提前退出循环
+                break;
             }
         }
-
         // 如果是全勤，返回全勤奖
         if (isFullAttendance) {
             return Result.success(fullAttendanceBonus);
         } else {
-            // 如果不是全勤，返回相应的提示或默认值
             return Result.success("无法获得全勤奖");
         }
     }

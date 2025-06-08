@@ -8,4 +8,5 @@ public class EmpDTO{
     List<String> menus;
     String JWT;
     Emp emp;
+    List<Integer> roleIds;
 }

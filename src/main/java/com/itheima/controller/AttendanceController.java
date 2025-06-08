@@ -60,9 +60,9 @@ public class AttendanceController {
     }
 
     @GetMapping("/list")
-    public Result<Page> page(Integer page, Integer pagesize, String employeeName, Integer status) {
+    public Result<Page> page(Integer page, Integer pagesize,String keyword, Integer status) {
         Page page1 = new Page(page, pagesize);
-        return attendanceService.selectPage(page1, employeeName, status);
+        return attendanceService.selectPage(page1, keyword, status);
     }
 
 }

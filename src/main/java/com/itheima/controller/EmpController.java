@@ -37,10 +37,15 @@ public class EmpController {
     private EmpService empService;
     @Autowired
     private EmproleService emproleService;
-
     @PostMapping("/user")
     public Result add(@RequestBody Emp emp) {
         empService.save(emp);
+        // 新增员工后绑定员工角色
+        Emprole employeeRole = new Emprole();
+        employeeRole.setEmpId(emp.getId());
+        employeeRole.setRoleId(4); // 员工角色ID为4
+
+        emproleService.save(employeeRole);
         return Result.success("成功");
     }
 

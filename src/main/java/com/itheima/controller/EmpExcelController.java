@@ -3,9 +3,11 @@ package com.itheima.controller;
 import com.alibaba.excel.EasyExcel;
 import com.itheima.pojo.Emp;
 import com.itheima.pojo.EmpTemplate;
+import com.itheima.pojo.Emprole;
 import com.itheima.pojo.Result;
 import com.itheima.service.DeptService;
 import com.itheima.service.EmpService;
+import com.itheima.service.EmproleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -30,6 +32,8 @@ public class EmpExcelController {
     private EmpService empService;
     @Autowired
     private DeptService deptService;
+    @Autowired
+    private EmproleService emproleService;
 
     /**
      * 下载员工模板
@@ -106,15 +110,11 @@ public class EmpExcelController {
         try {
             // 解析上传的 Excel 文件，使用 EasyExcel 将文件内容映射为 EmpTemplate 对象列表
             List<EmpTemplate> empData = EasyExcel.read(file.getInputStream())
-                    .head(EmpTemplate.class)  // 将 Excel 每行映射为 EmpTemplate 对象
+                    .head(EmpTemplate.class)
                     .sheet()
-                    .doReadSync();  // 同步读取 Excel 数据
-
-            // 遍历 EmpTemplate 数据，将其转换为 Emp 对象并根据部门名称查找部门 ID
+                    .doReadSync();
             List<Emp> employeeList = empData.stream().map(empTemplate -> {
-                // 通过部门名称查找部门 ID
                 Integer departmentId = deptService.findDepartmentIdByName(empTemplate.getDepartmentName());
-
                 // 将 Excel 中的 EmpTemplate 数据转换为 Emp 对象
                 Emp emp = new Emp(
                         empTemplate.getUsername(),
@@ -129,16 +129,17 @@ public class EmpExcelController {
                         empTemplate.getAge(),
                         empTemplate.getEducation()
                 );
-
-                // 设置部门 ID
                 emp.setDepartmentId(departmentId);
-
                 return emp;
             }).collect(Collectors.toList());
-
-            // 将转换后的员工数据批量保存到数据库
             empService.saveBatch(employeeList);
+            // 批量创建员工角色关联
+            List<Emprole> employeeRoles = employeeList.stream().map(employee -> {
+                return new Emprole(employee.getId(), 4); // 员工角色ID为1
+            }).collect(Collectors.toList());
 
+            // 批量保存员工角色关联
+            emproleService.saveBatch(employeeRoles);
             // 返回导入成功的信息
             return Result.success("员工数据导入成功");
         } catch (Exception e) {

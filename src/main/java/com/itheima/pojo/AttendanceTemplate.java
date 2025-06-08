@@ -30,7 +30,7 @@ public class AttendanceTemplate {
     @ColumnWidth(20)
     private String checkoutTime; // 签退时间
 
-    @ExcelProperty("考勤状态: 1:正常,2:迟到,3:早退,4:旷工")
+    @ExcelProperty("考勤状态: 1:正常,2:迟到,3:早退,4:旷工,5异常")
     @ColumnWidth(30)
     private Integer status; // 考勤状态 1: 正常, 2: 迟到, 3: 早退, 4: 旷工
 

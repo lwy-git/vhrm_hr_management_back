@@ -6,18 +6,24 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.extension.service.impl.ServiceImpl;
 import com.itheima.mapper.EmpMapper;
 import com.itheima.pojo.Emp;
+import com.itheima.pojo.Emprole;
 import com.itheima.pojo.Result;
 import com.itheima.service.EmpService;
+import com.itheima.service.EmproleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.stereotype.Service;
+
+import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
 
 @Service
 public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpService  {
 
     @Autowired
     private EmpMapper empMapper;
-
+    @Autowired
+    private EmproleService emproleService;
     @Override
     public Emp login(Emp emp) {
         LambdaQueryWrapper<Emp> empLambdaQueryWrapper = new LambdaQueryWrapper<>();
@@ -42,14 +48,76 @@ public class EmpServiceImpl extends ServiceImpl<EmpMapper, Emp> implements EmpSe
 //        BCryptPasswordEncoder passwordEncoder = new BCryptPasswordEncoder();
 //        String encryptedPassword = passwordEncoder.encode(emp.getPassword());
 //        emp.setPassword(encryptedPassword); // 设置加密后的密码
+// 设置默认值
+        if (emp.getUsername() == null || emp.getUsername().equals("默认账号")) {
+            // 使用时间戳或随机数生成唯一默认用户名
+            String uniqueUsername = "默认账号_" + System.currentTimeMillis();
+            emp.setUsername(uniqueUsername);
+        }
+        // 设置默认值
+        if (emp.getUsername() == null) {
+            emp.setUsername("默认账号");
+        }
+        // 获取当前最大工号
+        LambdaQueryWrapper<Emp> maxWorkNumberQuery = new LambdaQueryWrapper<>();
+        maxWorkNumberQuery.select(Emp::getWorkNumber).orderByDesc(Emp::getWorkNumber).last("LIMIT 1");
+        Emp maxWorkNumberEmp = empMapper.selectOne(maxWorkNumberQuery);
+        if (emp.getWorkNumber() == null) {
+            if (maxWorkNumberEmp != null) {
+                try {
+                    int currentMaxWorkNumber = Integer.parseInt(maxWorkNumberEmp.getWorkNumber());
+                    emp.setWorkNumber(String.valueOf(currentMaxWorkNumber + 1));
+                } catch (NumberFormatException e) {
+                    // 如果工号不是数字格式，使用默认值
+                    emp.setWorkNumber("default_work_number");
+                }
+            } else {
+                // 如果没有员工记录，从 20212000 开始
+                emp.setWorkNumber("20212000");
+            }
+        }
+        if (emp.getStaffPhoto() == null) {
+            emp.setStaffPhoto("");
+        }
+        if (emp.getFormOfEmployment() == null) {
+            emp.setFormOfEmployment(1); // 默认为正式员工
+        }
+        if (emp.getDepartmentName() == null) {
+            emp.setDepartmentName("开发部");
+        }
+        // 获取当前时间
+        LocalDateTime now = LocalDateTime.now();
+        DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss");
+        String currentTime = now.format(formatter);
+
+        if (emp.getTimeofentry() == null) {
+            emp.setTimeofentry(currentTime);
+        }
+        if (emp.getCorrectionTime() == null) {
+            emp.setCorrectionTime(currentTime);
+        }
+        if (emp.getDepartmentId() == null) {
+            emp.setDepartmentId(6); // 默认部门ID
+        }
+        if (emp.getAge() == null) {
+            emp.setAge(28); // 默认年龄
+        }
+        if (emp.getEducation() == null) {
+            emp.setEducation("本科");
+        }
 
         // 如果手机号不存在，则插入新用户
         empMapper.insert(emp);
+        // 关联员工角色
+        Emprole employeeRole = new Emprole();
+        employeeRole.setEmpId(emp.getId());
+        employeeRole.setRoleId(4); // 默认员工角色ID为4
 
+        // 保存员工角色关联
+        emproleService.save(employeeRole);
         // 返回注册后的用户信息（包括可能的数据库生成的id等）
         return emp;
     }
-
 
     @Override
     // 通过用户 ID 或用户名获取用户信息

@@ -43,21 +43,15 @@ public class RolePermissionController {
         ArrayList<RolePermission> roleperms = new ArrayList<>();
         // 遍历要分配的权限ID列表
         for (Integer permId : permIds) {
-            // 创建一个新的角色权限关联对象
             RolePermission roleperm = new RolePermission();
             // 设置该关联对象的角色ID
             roleperm.setRoleId(roleId);
             // 设置该关联对象的权限ID
             roleperm.setPermissionId(permId);
-            // 将新创建的角色权限关联对象添加到列表中
             roleperms.add(roleperm);
         }
-
-        // 调用rolePermissionService的saveBatch方法，
-        // 批量保存新的角色权限关联记录，完成权限分配
         rolePermissionService.saveBatch(roleperms);
 
-        // 返回操作成功的结果，并附带提示信息“权限分配成功”
         return Result.success("权限分配成功");
     }
 }

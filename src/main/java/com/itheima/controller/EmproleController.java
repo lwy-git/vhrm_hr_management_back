@@ -41,19 +41,14 @@ public class EmproleController {
 
         // 创建一个ArrayList用于存储新的员工角色关联对象
         ArrayList<Emprole> emproles = new ArrayList<>();
-        // 遍历要分配的角色ID列表
         for (Integer roleId : roleIds) {
-            // 创建一个新的员工角色关联对象
             Emprole emprole = new Emprole();
             // 设置该关联对象的员工ID
             emprole.setEmpId(id);
             // 设置该关联对象的角色ID
             emprole.setRoleId(roleId);
-            // 将新创建的员工角色关联对象添加到列表中
             emproles.add(emprole);
         }
-
-        // 调用emproleService的saveBatch方法，批量保存新的员工角色关联记录
         emproleService.saveBatch(emproles);
         // 返回操作成功的结果，并附带提示信息“保存成功”
         return Result.success("保存成功");

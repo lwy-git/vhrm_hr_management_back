@@ -19,13 +19,13 @@ public class AttendanceServiceImpl extends ServiceImpl<AttendanceMapper, Attenda
     private AttendanceMapper attendanceMapper;
 
     @Override
-    public Result<Page> selectPage(Page page, String employeeName, Integer status) {
+    public Result<Page> selectPage(Page page, String keyword, Integer status) {
         // 创建LambdaQueryWrapper来构造查询条件
         LambdaQueryWrapper<Attendance> attendanceLambdaQueryWrapper = new LambdaQueryWrapper<>();
 
         // 进行模糊查询，查询条件是员工姓名
-        if (StringUtils.isNotBlank(employeeName)) {
-            attendanceLambdaQueryWrapper.like(Attendance::getEmployeeName, employeeName);
+        if (StringUtils.isNotBlank(keyword)) {
+            attendanceLambdaQueryWrapper.like(Attendance::getEmployeeName, keyword);
         }
 
         // 查询条件是考勤状态

@@ -17,5 +17,11 @@ public class Emprole implements Serializable {
     private Integer id; //ID
     private Integer empId;//员工id
     private Integer roleId;//角色id
+
+    // 有参构造函数
+    public Emprole(Integer empId, Integer roleId) {
+        this.empId = empId;
+        this.roleId = roleId;
+    }
 }
 
